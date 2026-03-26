@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application Robo - Réponse</title>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <style>
+        /* تنسيق الصفحة لتكون في المنتصف ومريحة للعين على الهاتف */
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: #f7fafc; 
+            color: #2d3748; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            height: 100vh; 
+            margin: 0; 
+            padding: 10px;
+            box-sizing: border-box;
+        }
+        /* تنسيق الصندوق الأبيض المحتوي على المدخلات */
+        .container { 
+            background: white; 
+            padding: 40px; 
+            border-radius: 12px; 
+            box-shadow: 0 4px 25px rgba(0,0,0,0.08); 
+            text-align: center; 
+            width: 100%; 
+            max-width: 400px; 
+        }
+        /* تنسيق العنوان */
+        h2 { 
+            color: #1a365d; 
+            margin-bottom: 30px; 
+            font-size: 1.5rem; 
+            font-weight: 600;
+        }
+        /* تنسيق خانة الكتابة */
+        input { 
+            width: 100%; 
+            padding: 18px; 
+            border: 2px solid #e2e8f0; 
+            border-radius: 10px; 
+            font-size: 18px; 
+            outline: none; 
+            transition: all 0.3s; 
+            box-sizing: border-box; 
+        }
+        /* تغيير لون الحدود عند الضغط على الخانة */
+        input:focus { 
+            border-color: #4299e1; 
+            box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.15);
+        }
+        /* تنسيق زر الإرسال */
+        button { 
+            background-color: #4299e1; 
+            color: white; 
+            border: none; 
+            padding: 18px; 
+            width: 100%; 
+            border-radius: 10px; 
+            font-size: 18px; 
+            cursor: pointer; 
+            margin-top: 25px; 
+            font-weight: 700; 
+            transition: background 0.3s; 
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        /* تغيير لون الزر عند تمرير الماوس */
+        button:hover { 
+            background-color: #3182ce; 
+        }
+        /* تأثير عند الضغط على الزر */
+        button:active { 
+            transform: scale(0.98); 
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Quelle est votre première pensée sur "Robo" ?</h2>
+        <input type="text" id="wordInput" placeholder="Écrivez un mot ici..." maxlength="20">
+        <button onclick="send()">Envoyer la réponse</button>
+    </div>
+
+    <script>
+        // إعدادات الاتصال بقاعدة بيانات Firebase الخاصة بكِ
+        const firebaseConfig = { 
+            databaseURL: "https://classgame-4d5d1-default-rtdb.firebaseio.com" 
+        };
+        // تهيئة Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        // دالة إرسال البيانات
+        function send() {
+            // الحصول على النص المكتوب وإزالة الفراغات الزائدة
+            const word = document.getElementById('wordInput').value.trim();
+            
+            // التأكد من أن التلميذ كتب شيئاً
+            if(word) {
+                // إرسال البيانات إلى المسار 'responses' في قاعدة البيانات
+                db.ref('responses').push({ 
+                    word: word, // الكلمة المكتوبة
+                    // إضافة قيم عشوائية للون والحجم لاستخدامها في العرض
+                    hue: Math.floor(Math.random() * 360), // لون عشوائي
+                    size: Math.floor(Math.random() * (40 - 20) + 20) // حجم خط عشوائي بين 20 و 40
+                });
+                
+                // مسح خانة الكتابة
+                document.getElementById('wordInput').value = '';
+                
+                // إظهار رسالة تأكيد للتلميذ
+                alert("Votre réponse a été envoyée avec succès.");
+            }
+        }
+    </script>
+</body>
+</html>

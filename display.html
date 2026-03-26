@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Tableau de Bord - Robo Game</title>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <style>
+        /* تنسيق الصفحة العامة (الخلفية الداكنة) */
+        body { 
+            background-color: #1a202c; 
+            color: #edf2f7; 
+            text-align: center; 
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
+            overflow: hidden; /* لمنع ظهور شريط التمرير */
+            height: 100vh; 
+            margin: 0; 
+        }
+        /* تنسيق الشريط العلوي */
+        header { 
+            padding: 20px; 
+            background-color: #2d3748; 
+            display: flex; 
+            justify-content: space-around; 
+            align-items: center; 
+            border-bottom: 1px solid #4a5568; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        /* تنسيق العنوان الرئيسي */
+        h1 { margin: 0; font-size: 1.5rem; font-weight: 600; }
+        /* تنسيق حاوية الكلمات (سحابة الكلمات) */
+        #cloud { 
+            display: flex; 
+            flex-wrap: wrap; 
+            justify-content: center; 
+            align-items: center; 
+            height: 75vh; 
+            padding: 30px; 
+            box-sizing: border-box;
+        }
+        /* تنسيق كل كلمة تظهر (الفقاعة) */
+        .bubble { 
+            margin: 12px; 
+            padding: 15px 30px; 
+            border-radius: 8px; /* شكل مستطيل بحواف ناعمة، بدون ايموجي */
+            background-color: rgba(66, 153, 225, 0.1); 
+            border-left: 5px solid #4299e1; /* خط ملون جانبي */
+            
+            /* أنيميشن لظهور الكلمة */
+            animation: appear 0.6s ease-out forwards;
+            
+            display: inline-block; 
+            font-weight: 500;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+        }
+        /* تعريف الأنيميشن (الظهور من الأسفل مع الشفافية) */
+        @keyframes appear { 
+            from { transform: translateY(30px); opacity: 0; } 
+            to { transform: translateY(0); opacity: 1; } 
+        }
+        /* تنسيق عداد الإجابات */
+        #counter { font-weight: bold; color: #63b3ed; font-size: 1.2rem; }
+        /* تنسيق زر المسح (Reset) */
+        .btn-reset { 
+            background-color: #e53e3e; 
+            color: white; 
+            border: none; 
+            padding: 10px 20px; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            font-size: 14px; 
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+        .btn-reset:hover { background-color: #c53030; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Interaction en temps réel</h1>
+        <div>Réponses reçues : <span id="counter">0</span></div>
+        <button class="btn-reset" onclick="resetGame()">Réinitialiser</button>
+    </header>
+    
+    <div id="cloud"></div>
+
+    <script>
+        // إعدادات الاتصال بقاعدة بيانات Firebase الخاصة بكِ
+        const firebaseConfig = { 
+            databaseURL: "https://classgame-4d5d1-default-rtdb.firebaseio.com" 
+        };
+        // تهيئة Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+        
+        // الحصول على عناصر الصفحة للتحكم بها
+        const cloud = document.getElementById('cloud');
+        const counterEl = document.getElementById('counter');
+        let count = 0; // متغير لحساب عدد الإجابات
+
+        // الاستماع اللحظي لإضافة إجابة جديدة (child_added)
+        db.ref('responses').on('child_added', (snapshot) => {
+            const data = snapshot.val(); // الحصول على البيانات المرسلة
+            
+            count++; // زيادة العداد
+            counterEl.innerText = count; // تحديث العداد على الشاشة
+
+            // إنشاء عنصر 'div' جديد لعرض الكلمة
+            const el = document.createElement('div');
+            el.className = 'bubble';
+            el.innerText = data.word; // وضع الكلمة داخل العنصر
+            
+            // تطبيق الحجم واللون العشوائي الذي أرسله التلميذ
+            el.style.fontSize = data.size + 'px';
+            el.style.borderColor = `hsl(${data.hue}, 60%, 50%)`; // لون الحدود الجانبية
+            
+            // إضافة العنصر إلى الحاوية الرئيسية (سحابة الكلمات)
+            cloud.appendChild(el);
+        });
+
+        // دالة لمسح قاعدة البيانات (Reset)
+        function resetGame() {
+            // إظهار رسالة تأكيد للأستاذ لمنع المسح بالخطأ
+            if(confirm("Voulez-vous supprimer toutes les réponses pour commencer une nouvelle partie ?")) {
+                // مسح المسار 'responses' بالكامل من Firebase
+                db.ref('responses').remove();
+                // إعادة تحميل الصفحة لتنظيف الشاشة وإعادة العداد للصفر
+                location.reload();
+            }
+        }
+    </script>
+</body>
+</html>
